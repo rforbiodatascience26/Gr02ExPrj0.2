@@ -123,29 +123,42 @@ Each donor–region combination is counted once.
 
 Each pair compares both regions within th same donor.
 
-## Results
+## PCA: age matters more than region
 
 ::: {.columns}
 
-::: {.column width="50%"}
+::: {.column width="40%"}
 
-### Main findings
-
-- Finding 1
-- Finding 2
-- Finding 3
+- PCA on the 1000 most variable genes (67 samples)
+- **PC1 (~58%)** separates prenatal from postnatal samples
+- Brain region has a much smaller effect
 
 :::
 
-::: {.column width="50%"}
+::: {.column width="60%"}
 
-```{r}
-ggplot(iris, aes(Species, Sepal.Length,
-                 fill = Species)) +
-  geom_boxplot() +
-  theme_minimal(base_size = 18) +
-  theme(legend.position = "none")
-```
+![](../results/05_pca_scores.png){width=100%}
+
+:::
+
+:::
+
+## PCA: when does the change happen?
+
+::: {.columns}
+
+::: {.column width="40%"}
+
+- Biggest change **before and around birth**
+- Levels off during childhood
+- Hippocampus and DLPFC follow the **same trajectory**
+- One prenatal DLPFC sample looks like an outlier
+
+:::
+
+::: {.column width="60%"}
+
+![](../results/05_pca_pc1_age.png){width=100%}
 
 :::
 
