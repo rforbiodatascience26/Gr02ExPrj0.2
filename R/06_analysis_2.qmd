@@ -1,5 +1,368 @@
 ---
 title: "06_analysis_2"
 format: html
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
+## Aim
+
+The aim of this analysis is to identify genes that are differentially
+expressed between the dorsolateral prefrontal cortex (DLPFC) and the
+hippocampus.
+
+While the PCA in Analysis 1 investigates global patterns of variation in
+gene expression, this analysis focuses on individual genes using linear
+regression models.
+
+Developmental age and the presence of multiple tissue samples from the
+same donor will be considered in the statistical analysis.
+
+Multiple testing correction will be applied to account for the large
+number of genes investigated.
+
+### Loading Libraries
+
+```{r}
+library(tidyverse)
+library(here)
+library(broom)
+```
+
+### Load augmented data
+
+```{r}
+expr_aug <- read_tsv(
+  file = here("data", "03_dat_aug.tsv"),
+  show_col_types = FALSE
+)
+```
+
+### Investigating the brain regions
+
+```{r}
+expr_aug |>
+  distinct(structure_name) |>
+  arrange(structure_name)
+```
+
+### Selecting relevant brain regions
+
+```{r}
+expr_analysis <- expr_aug |>
+  filter(
+    structure_name %in% c(
+      "dorsolateral prefrontal cortex",
+      "hippocampus (hippocampal formation)"
+    )
+  ) |>
+  mutate(
+    region = case_when(
+      structure_name == 
+        "dorsolateral prefrontal cortex" ~ "DLPFC",
+      structure_name == 
+        "hippocampus (hippocampal formation)" ~ "HIP"
+    ),
+    region = factor(
+      region,
+      levels = c("DLPFC", "HIP")
+    )
+  )
+```
+
+### Extracting info on paired data from HIP and DLPFC
+
+```{r}
+expr_analysis |>
+  summarise(
+    n_rows = n(),
+    n_genes = n_distinct(ensembl_gene_id),
+    n_donors = n_distinct(donor_id),
+    n_regions = n_distinct(region)
+  )
+```
+
+```{r}
+expr_analysis |>
+  distinct(age_group)
+```
+
+```{r}
+expr_analysis |>
+  distinct(donor_id, region) |>
+  count(region)
+```
+
+```{r}
+paired_donors <- expr_analysis |>
+  distinct(donor_id, region) |>
+  count(donor_id, name = "n_regions") |>
+  filter(n_regions == 2)
+
+nrow(paired_donors)
+```
+
+### Prepraring the 'age' variable
+
+```{r}
+expr_analysis <- expr_analysis |>
+  mutate(
+    age_group = factor(
+      age_group,
+      levels = c(
+        "Prenatal",
+        "Infant",
+        "Child",
+        "Adolescent",
+        "Adult"
+      )
+    )
+  )
+```
+
+### Developmental Distribution
+
+```{r}
+donor_distribution <- expr_analysis |>
+  distinct(donor_id, region, age_group) |>
+  count(region, age_group)
+
+donor_distribution
+```
+
+```{r}
+ggplot(
+  donor_distribution,
+  aes(x = age_group, y = n, fill = region)
+) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Distribution of donors",
+    subtitle = "Across brain regions and developmental stages",
+    x = "Developmental stage",
+    y = "Number of donors",
+    fill = "Brain region"
+  ) +
+  theme_minimal()
+```
+
+# One gene, One mode
+
+Now we turn to the regression model.
+
+### Selecting the gene 'BDNF'
+
+```{r}
+one_gene <- expr_analysis |>
+  filter(gene_symbol == "BDNF")
+
+glimpse(one_gene)
+```
+
+### Investing this gene
+
+```{r}
+one_gene |>
+  summarise(
+    n_observations = n(),
+    n_genes = n_distinct(ensembl_gene_id),
+    n_donors = n_distinct(donor_id),
+    n_missing = sum(is.na(log2_expr))
+  )
+```
+
+### Some descriptive statistics
+
+```{r}
+one_gene |>
+  group_by(region) |>
+  summarise(
+    n = n(),
+    mean_expression = mean(log2_expr),
+    sd_expression = sd(log2_expr),
+    median_expression = median(log2_expr)
+  )
+```
+
+### Visualization
+
+```{r}
+ggplot(
+  one_gene,
+  aes(x = region, y = log2_expr, fill = region)
+) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.1, alpha = 0.6) +
+  labs(
+    title = "BDNF expression across brain regions",
+    x = "Brain region",
+    y = "log2(RPKM + 1)"
+  ) +
+  theme_minimal()
+```
+
+### Statistical model 1: Is there a difference between the (log-transformed) expression of the two regions? (region only)
+
+```{r}
+model_1 <- lm(
+  log2_expr ~ region,
+  data = one_gene
+)
+
+summary(model_1)
+```
+
+### Statistical model 2: Has developmental age something to do with it? (region + age)
+
+```{r}
+model_2 <- lm(
+  log2_expr ~ region + age_group,
+  data = one_gene
+)
+
+summary(model_2)
+
+tidy(model_2, conf.int = TRUE)
+```
+
+### Age model (age only)
+
+```{r}
+model_age <- lm(
+  log2_expr ~ age_group,
+  data = one_gene
+)
+
+summary(model_age)
+```
+
+### Comparing models
+
+```{r}
+bind_rows(
+  broom::glance(model_1) |>
+    mutate(model = "Region only"),
+
+  broom::glance(model_age) |>
+    mutate(model = "Age only"),
+
+  broom::glance(model_2) |>
+    mutate(model = "Region + Age")
+) |>
+  select(
+    model,
+    r.squared,
+    adj.r.squared,
+    AIC,
+    BIC
+  )
+```
+
+## Paired Analysis
+
+```{r}
+one_gene_paired <- one_gene |>
+  semi_join(paired_donors, by = "donor_id")
+```
+
+```{r}
+ggplot(
+  one_gene_paired,
+  aes(x = region, y = log2_expr)
+) +
+  geom_line(
+    aes(group = donor_id),
+    alpha = 0.4,
+    color = "grey50"
+  ) +
+  geom_point(
+    aes(color = region),
+    size = 2
+  ) +
+  labs(
+    title = "Paired BDNF expression",
+    subtitle = "Comparison within individual donors",
+    x = "Brain region",
+    y = "log2(RPKM + 1)"
+  ) +
+  theme_minimal()
+```
+
+#### Checking data before preparing model
+
+```{r}
+nrow(one_gene_paired)
+
+sum(is.na(one_gene_paired$log2_expr))
+
+one_gene_paired |>
+  count(donor_id, region) |>
+  filter(n != 1)
+```
+
+### Making paired analysis
+
+```{r}
+model_3 <- lm(
+  log2_expr ~ region + factor(donor_id),
+  data = one_gene_paired
+)
+
+tidy(model_3, conf.int = TRUE) |>
+  filter(term == "regionHIP")
+```
+
+### Visualizing the difference
+
+```{r}
+paired_wide <- one_gene_paired |>
+  select(donor_id, region, log2_expr) |>
+  pivot_wider(
+    names_from = region,
+    values_from = log2_expr
+  ) |>
+  mutate(
+    difference = HIP - DLPFC
+  )
+
+paired_wide
+```
+
+```{r}
+ggplot(
+  paired_wide,
+  aes(
+    x = reorder(donor_id, difference),
+    y = difference
+  )
+) +
+  geom_col(aes(fill = difference > 0)) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_hline(
+    yintercept = mean(paired_wide$difference),
+    color = "red",
+    linewidth = 1
+  ) +
+  scale_fill_manual(
+    values = c(
+      "TRUE" = "steelblue",
+      "FALSE" = "orange"
+    )
+  ) +
+  labs(
+    title = "Within-donor differences in BDNF expression",
+    subtitle = "Hippocampus minus DLPFC",
+    x = "Donor",
+    y = "Difference in log2 expression"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    legend.position = "none"
+  )
+```
