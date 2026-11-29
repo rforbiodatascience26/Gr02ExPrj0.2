@@ -39,11 +39,17 @@ Keep the hippocampus and DLPFC samples. Prenatal ages (in post-conception weeks)
 
 ```{r}
 dat_pca <- dat_aug |>
-  filter(str_detect(structure_name, "hippocampus|dorsolateral prefrontal")) |>
-  mutate(region = case_when(str_detect(structure_name, "hippocampus") ~ "Hippocampus",
-                            TRUE ~ "DLPFC"),
-         sample_id = str_c(donor_id, "_", region),
-         age_from_birth = coalesce(age_years, (age_pcw - 40) / 52),
+  filter(str_detect(string = structure_name,
+                    pattern = "hippocampus|dorsolateral prefrontal")) |>
+  mutate(region = case_when(
+           str_detect(string = structure_name,
+                      pattern = "hippocampus") ~ "Hippocampus",
+           TRUE ~ "DLPFC"),
+         sample_id = str_c(donor_id,
+                           "_",
+                           region),
+         age_from_birth = coalesce(age_years,
+                                   (age_pcw - 40) / 52),
          log_age = log10(age_from_birth + 0.7),
          age_group = factor(age_group,
                             levels = c("Prenatal", "Infant", "Child",
@@ -60,17 +66,25 @@ top_genes <- dat_pca |>
   summarise(mean_expr = mean(log2_expr),
             variance = var(log2_expr)) |>
   filter(mean_expr >= 1) |>
-  slice_max(variance, n = 1000)
+  slice_max(order_by = variance,
+            n = 1000)
 
 sample_info <- dat_pca |>
-  distinct(sample_id, region, log_age, age_group)
+  distinct(sample_id,
+           region,
+           log_age,
+           age_group)
 
 dat_wide <- dat_pca |>
-  semi_join(top_genes, by = "ensembl_gene_id") |>
-  select(sample_id, ensembl_gene_id, log2_expr) |>
+  semi_join(top_genes,
+            by = "ensembl_gene_id") |>
+  select(sample_id,
+         ensembl_gene_id,
+         log2_expr) |>
   pivot_wider(names_from = ensembl_gene_id,
               values_from = log2_expr) |>
-  left_join(sample_info, by = "sample_id")
+  left_join(sample_info,
+            by = "sample_id")
 ```
 
 ## PCA
@@ -80,14 +94,25 @@ pca_fit <- dat_wide |>
   select(starts_with("ENSG")) |>
   prcomp(scale. = TRUE)
 
+sample_columns <- dat_wide |>
+  select(sample_id,
+         region,
+         log_age,
+         age_group)
+
 pca_scores <- pca_fit |>
-  augment(dat_wide |> select(sample_id, region, log_age, age_group))
+  augment(sample_columns)
 
 pca_variance <- pca_fit |>
   tidy(matrix = "eigenvalues")
 
-pc1_pct <- pca_variance |> filter(PC == 1) |> pull(percent)
-pc2_pct <- pca_variance |> filter(PC == 2) |> pull(percent)
+pc1_pct <- pca_variance |>
+  filter(PC == 1) |>
+  pull(percent)
+
+pc2_pct <- pca_variance |>
+  filter(PC == 2) |>
+  pull(percent)
 ```
 
 ## Plots
@@ -103,8 +128,14 @@ pl_scores <- pca_scores |>
   geom_point(size = 3,
              alpha = 0.8) +
   labs(title = "PCA of hippocampus and DLPFC samples",
-       x = str_c("PC1 (", scales::percent(pc1_pct, accuracy = 0.1), ")"),
-       y = str_c("PC2 (", scales::percent(pc2_pct, accuracy = 0.1), ")"),
+       x = str_c("PC1 (",
+                 scales::percent(pc1_pct,
+                                 accuracy = 0.1),
+                 ")"),
+       y = str_c("PC2 (",
+                 scales::percent(pc2_pct,
+                                 accuracy = 0.1),
+                 ")"),
        colour = "Age group",
        shape = "Region") +
   theme_minimal()
