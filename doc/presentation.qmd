@@ -242,7 +242,26 @@ Each pair compares the two regions within one donor.
 :::
  
 :::
+## PCA: when does the change happen?
  
+::: {.columns}
+ 
+::: {.column width="40%"}
+ 
+- Biggest change **before and around birth**
+- Levels off during childhood
+- Hippocampus and DLPFC follow the **same trajectory**
+- One prenatal DLPFC sample looks like an outlier
+ 
+:::
+ 
+::: {.column width="60%"}
+ 
+![](../results/05_pca_pc1_age.png){width=100%}
+ 
+:::
+ 
+::: 
  
 ## Results Continued (one gene part 1)
  
