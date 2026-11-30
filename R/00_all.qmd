@@ -1,5 +1,57 @@
 ---
 title: "00_all"
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 
+## Aim
+
+This document runs the whole project from raw data to results. It renders
+each analysis document in order, so that every step reads the file written
+by the step before it:
+
+1.  `01_load.qmd`: download and load the raw data
+2.  `02_clean.qmd`: clean and tidy the data
+3.  `03_augment.qmd`: add new variables
+4.  `04_describe.qmd`: describe the data
+5.  `05_analysis_1.qmd`: PCA
+6.  `06_analysis_2.qmd`: gene-level models
+
+Each rendered `.html` report is moved into `results/`.
+
+## Load libraries
+
+```{r}
+#| message: false
+library("tidyverse")
+library("here")
+library("quarto")
+source(file = here("R/99_proj_func.R"))
+```
+
+## Render all documents
+
+The files must be rendered in this order. Each value below is `TRUE` when
+that report was rendered and moved into `results/`.
+
+```{r}
+project_files <- c("01_load.qmd",
+                   "02_clean.qmd",
+                   "03_augment.qmd",
+                   "04_describe.qmd",
+                   "05_analysis_1.qmd",
+                   "06_analysis_2.qmd")
+
+project_files |>
+  map(.f = ~ render_to_results(qmd_file = .x))
+```
+
+## Rendered reports
+
+-   [01_load](01_load.html)
+-   [02_clean](02_clean.html)
+-   [03_augment](03_augment.html)
+-   [04_describe](04_describe.html)
+-   [05_analysis_1](05_analysis_1.html)
+-   [06_analysis_2](06_analysis_2.html)
