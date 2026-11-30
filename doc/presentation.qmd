@@ -72,8 +72,8 @@ load_summary <- read_tsv(file = "../results/01_load_summary.tsv")
 -   `r load_summary |> pull(n_samples)` tissue samples from
     `r load_summary |> pull(n_donors)` donors,
     `r load_summary |> pull(n_regions)` brain regions and
-    `r load_summary |> pull(n_genes)` genes
- 
+    `r load_summary |> pull(n_genes) |> format(big.mark = ",")` genes 
+    
 | File                    | Contains                                 |
 |-------------------------|------------------------------------------|
 | `expression_matrix.csv` | RPKM values, genes × samples, no header  |
@@ -274,7 +274,7 @@ Each pair compares the two regions within one donor.
  
 #### Gene expression
  
-![](../figures/BDNF_boxplot.svg){width=100%}
+![](images/BDNF_boxplot.svg){width=100%}
  
 :::
  
@@ -304,7 +304,7 @@ Each pair compares the two regions within one donor.
  
 ::: {.column width="50%"}
  
-![](../figures/paired_histrogram.svg){width=100%}
+![](images/paired_histrogram.svg){width=100%}
  
 :::
  
@@ -322,19 +322,17 @@ Each pair compares the two regions within one donor.
  
 ::::
  
-## Discussion
+## Discussion and conclusion {.smaller}
+
+-   **Hypothesis 1 supported:** developmental age, not brain region, drives
+    most of the variation (PC1 ~58%), with the largest change around birth
+-   **Hypothesis 2 not clearly supported:** hippocampus and DLPFC follow
+    almost the same trajectory on PC1
+-   **BDNF:** significantly higher expression in the hippocampus on average,
+    with considerable variation between individuals
+-   Comparing regions within the same donor accounts for age and other
+    donor-specific factors
+-   **Limitations:** few postnatal samples per age group, one possible
+    outlier, and only one gene tested in detail
+-   **Next step:** extend the paired, donor-based approach to many genes
  
-- Interpretation of results
-- Biological implications
-- Limitations
- 
-## Conclusion
- 
-- Significantly higher BDNF expression in HIP on average.
-- Considerable inter-individual variation.
-- Donor adjustment accounts for age and other donor-specific factors.
-- The approach can be extended to multiple genes.
- 
-## Questions?
- 
-Thank you for your attention!
