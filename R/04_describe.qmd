@@ -67,7 +67,7 @@ hippocampus and dorsolateral prefrontal cortex (DLPFC).
 ```{r}
 #| fig-cap: "BrainSpan samples by developmental age group and brain region."
 
-sample_counts |>
+plot_sample_counts <- sample_counts |>
   mutate(
     age_group = factor(
       age_group,
@@ -87,6 +87,7 @@ sample_counts |>
     fill = "Brain region"
   ) +
   theme_minimal()
+plot_sample_counts
 ```
 
 ## Check donor overlap between brain regions
@@ -132,7 +133,7 @@ each developmental age group. Each donor contributes one matched pair.
 ```{r}
 #| fig-cap: "Matched hippocampus–DLPFC sample pairs by developmental age group."
 
-paired_counts |>
+plot_paired_donors <- paired_counts |>
   mutate(
     age_group = factor(
       age_group,
@@ -146,6 +147,25 @@ paired_counts |>
     y = "Number of donor pairs"
   ) +
   theme_minimal()
+plot_paired_donors
+```
+
+```{r}
+#| include: false
+
+dir.create(here("results"), showWarnings = FALSE)
+
+ggsave(
+  filename = here("results", "04_sample_counts.png"),
+  plot = plot_sample_counts,
+  width = 8, height = 4.5, units = "in", dpi = 300
+)
+
+ggsave(
+  filename = here("results", "04_paired_donors.png"),
+  plot = plot_paired_donors,
+  width = 8, height = 4.5, units = "in", dpi = 300
+)
 ```
 
 ## Summary
