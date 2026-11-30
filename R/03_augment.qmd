@@ -76,7 +76,7 @@ expr_aug <- expr_aug |>
   select(-age_label, -age_value)
 ```
 
-## Check the derived ages
+## Check the Derived Ages
 
 We show one row per distinct age label so we can check the conversions and group assignments. An age label with a missing `age_group` can be inspected in the original `age` column.
 

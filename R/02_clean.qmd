@@ -20,8 +20,6 @@ DLPFC_expression_matrix <- read_tsv(here("data/01_dlpfc_load.tsv"),
                                     show_col_types = FALSE)
 ```
 
-
-
 ```{r}
 # Calling the first row of the two expression matrices, as tibbles, 
 # which are both transformed to extract their linearized values as pure vectors, 
@@ -99,4 +97,3 @@ sfari_matrix <- tidy_matrix1 |>
 tidy_matrix1 |>
   write_tsv(file = here("data", "02_dat_clean.tsv"))
 ```
-
