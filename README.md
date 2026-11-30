@@ -6,7 +6,7 @@
 | s265210    | williamdore06   |
 | s262110    | joshlopez01     |
 | s263501    | jesusgonzalez23 |
-| s147082    | movingevoluion  |
+| s147082    | movingevolution  |
 | s261570    | leong2000       |
 
 # Gr02ExPrj: BrainSpan developmental transcriptome
@@ -24,7 +24,7 @@ to genes: https://data.nemoarchive.org/other/grant/brainspan/transcriptome/bulk/
 Data is not stored on GitHub. `R/01_load.qmd` downloads the raw files into
 `data/_raw/` automatically if they are missing. To download manually, place
 `expression_matrix.csv`, `columns_metadata.csv` and `rows_metadata.csv` in
-`data/_raw/`.
+`data/_raw/`. 
 
 # How to run
 Render `R/00_all.qmd`. It runs every step from raw data to results.
