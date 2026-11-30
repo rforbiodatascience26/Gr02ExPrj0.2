@@ -158,6 +158,7 @@ expression_wide <- expression_matrix |>
 Joining onto `columns_metadata` puts the sample information first.
 
 ```{r}
+
 dat_load <- columns_metadata |>
   left_join(expression_wide,
             by = "column_num")
@@ -177,4 +178,25 @@ hippocampus_load |>
   write_tsv(file = here("data/01_hippocampus_load.tsv"))
 dlpfc_load |>
   write_tsv(file = here("data/01_dlpfc_load.tsv"))
+```
+
+## Key numbers for the presentation
+
+The presentation reads these numbers from file instead of typing them in.
+
+```{r}
+load_summary <- tibble(
+  n_samples = nrow(columns_metadata),
+  n_genes = nrow(rows_metadata),
+  n_donors = columns_metadata |>
+    distinct(donor_id) |>
+    nrow(),
+  n_regions = columns_metadata |>
+    distinct(structure_name) |>
+    nrow())
+
+load_summary |>
+  write_tsv(file = here("results/01_load_summary.tsv"))
+
+load_summary
 ```
