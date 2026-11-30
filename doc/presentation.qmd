@@ -19,70 +19,160 @@ execute:
 ```{r}
 #| label: setup
 #| include: false
-
+ 
 library(tidyverse)
 ```
-
-## Introduction
-
-- Background and motivation
-- Biological relevance
-- Research question
-
-## Hypothesis
-
-Our main hypothesis is that...
-
-## Data and Methods
-
-- Data collection
-- Data preprocessing
-- Statistical methods
-- Visualization
-
+ 
+## Introduction {.smaller}
+ 
+-   The human brain develops from the first weeks after conception into
+    adulthood, and regions mature on different timelines: the prefrontal
+    cortex is one of the last to mature
+-   These changes are driven by changes in gene expression
+ 
+**Research question:** How do gene expression patterns differ between the
+hippocampus and the dorsolateral prefrontal cortex (DLPFC) across
+development?
+ 
+**Hypotheses**
+ 
+1.  **Age is the main driver:** expression differs more between
+    developmental stages than between the two regions, with the largest
+    shift around birth
+2.  **Region differences change over time:** because the DLPFC matures
+    later, the differences between the two regions change across
+    development
+ 
+::: notes
+Hi, we are group 2, and our project is about how gene expression changes
+as the human brain develops.
+ 
+The brain keeps developing long after birth, and regions develop at
+different paces. The prefrontal cortex is one of the last to mature, while
+the hippocampus, central to memory, follows a different timeline.
+ 
+So our question is: how does gene expression differ between the
+hippocampus and the DLPFC across development?
+ 
+We had two hypotheses. First, that age is the main driver, so samples
+differ more by age than by region, with the biggest shift around birth.
+Second, that because the DLPFC matures later, the differences between the
+two regions change over development.
+:::
+ 
+## Materials: the BrainSpan data set {.smaller}
+ 
+```{r}
+#| include: false
+load_summary <- read_tsv(file = "../results/01_load_summary.tsv")
+```
+ 
+-   BrainSpan Atlas of the Developing Human Brain (Allen Institute):
+    RNA-seq, Gencode v10, summarised to genes
+-   `r load_summary |> pull(n_samples)` tissue samples from
+    `r load_summary |> pull(n_donors)` donors,
+    `r load_summary |> pull(n_regions)` brain regions and
+    `r load_summary |> pull(n_genes)` genes
+ 
+| File                    | Contains                                 |
+|-------------------------|------------------------------------------|
+| `expression_matrix.csv` | RPKM values, genes × samples, no header  |
+| `rows_metadata.csv`     | Gene IDs and gene symbols                |
+| `columns_metadata.csv`  | Donor, age, sex and brain region         |
+ 
+**Why it is "dirty":** values and labels are in separate files, ages are
+text in mixed units ("8 pcw", "4 mos", "2 yrs"), not every donor has every
+region, some genes have no symbol
+ 
+::: notes
+Our data is BrainSpan, a public atlas of the developing human brain from
+the Allen Institute.
+ 
+It comes as three files: a matrix of expression values with no column
+names, one file describing the genes and one describing the samples. It's
+far from analysis-ready: you need all three files to know what each value
+is, ages are text in different units, and not every donor has every
+region.
+:::
+ 
+## Methods: our data journey {.smaller}
+ 
+```{mermaid}
+flowchart LR
+  A[data/_raw<br>3 CSV files] --> B[01_load]
+  B --> C[02_clean]
+  C --> D[03_augment]
+  D --> E[04_describe]
+  D --> F[05_analysis_1]
+  D --> G[06_analysis_2]
+  E --> H[key plots]
+  F --> H
+  G --> H
+  H --> I[presentation]
+```
+ 
+**01_load**
+ 
+-   Downloads the raw data only if missing: runs from a fresh clone, but
+    no data on GitHub
+-   Checks the files fit together: matching dimensions, unique gene IDs
+-   Combines the three files into one table: one row per sample, then one
+    column per gene
+ 
+::: notes
+This is our data journey. Each script reads the file the previous one
+wrote, so the project runs end to end from raw data.
+ 
+I wrote the first step, 01_load. It downloads the data only if it's
+missing, so anyone can clone and run our project without the data being on
+GitHub. It checks the files fit together and combines them into one table,
+one row per sample. Next, my teammate will show how we cleaned and
+augmented it.
+:::
+ 
 ## Data augmentation
-
+ 
 :::: {.columns}
-
+ 
 ::: {.column width="50%"}
-
+ 
 ### Gene expression
-
+ 
 $$
 \log_2(\mathrm{RPKM} + 1)
 $$
-
+ 
 - Compresses the range of expression values
 - Adding 1 keeps the transformation defined when RPKM is zero
-
+ 
 :::
-
+ 
 ::: {.column width="50%"}
-
+ 
 ### Developmental age
-
+ 
 | Original label | Numeric age | Age group |
 |---|---|---|
 | `12 pcw` | 12 weeks after conception | Prenatal |
 | `6 mos` | 0.5 years | Infant |
-
+ 
 :::
-
+ 
 ::::
-
+ 
 ## Sample distribution and matched donors
-
+ 
 :::: {.columns}
-
+ 
 ::: {.column width="60%"}
-
+ 
 ### Tissue samples by age and region
-
+ 
 ```{r}
 #| fig-width: 7
 #| fig-height: 3.6
 #| out-width: "100%"
-
+ 
 sample_counts <- tribble(
   ~age_group,    ~Hippocampus, ~DLPFC,
   "Prenatal",    15,           17,
@@ -91,7 +181,7 @@ sample_counts <- tribble(
   "Adolescent",   3,            3,
   "Adult",        6,            5
 )
-
+ 
 plot_data <- sample_counts |>
   mutate(age_group = factor(age_group, levels = age_group)) |>
   pivot_longer(
@@ -99,25 +189,25 @@ plot_data <- sample_counts |>
     names_to = "brain_region",
     values_to = "n_samples"
   )
-
+ 
 ggplot(plot_data, aes(age_group, n_samples, fill = brain_region)) +
   geom_col(position = "dodge") +
   labs(x = NULL, y = "Tissue samples", fill = NULL) +
   theme_minimal(base_size = 14) +
   theme(legend.position = "top")
 ```
-
-**32 of 67** samples are prenatal.  
+ 
+**32 of 67** samples are prenatal.
 Each donor–region combination is counted once.
-
+ 
 :::
-
+ 
 ::: {.column width="40%"}
-
+ 
 ### Matched donors
-
+ 
 **30 of 37** donors contributed samples from both regions.
-
+ 
 | Age group | Matched pairs |
 |:----------|--------------:|
 | Prenatal | 15 |
@@ -125,45 +215,126 @@ Each donor–region combination is counted once.
 | Child | 5 |
 | Adolescent | 3 |
 | Adult | 5 |
-
+ 
 Each pair compares the two regions within one donor.
-
+ 
 :::
-
+ 
 ::::
-
+ 
 ## PCA: age matters more than region
-
+ 
 ::: {.columns}
-
+ 
 ::: {.column width="40%"}
-
+ 
 - PCA on the 1000 most variable genes (67 samples)
 - **PC1 (~58%)** separates prenatal from postnatal samples
 - The change happens mostly **around birth**
 - Brain region has a much smaller effect
-
+ 
 :::
-
+ 
 ::: {.column width="60%"}
-
+ 
 ![](../results/05_pca_scores.png){width=100%}
-
+ 
 :::
-
+ 
 :::
-
+ 
+## PCA: when does the change happen?
+ 
+::: {.columns}
+ 
+::: {.column width="40%"}
+ 
+- Biggest change **before and around birth**
+- Levels off during childhood
+- Hippocampus and DLPFC follow the **same trajectory**
+- One prenatal DLPFC sample looks like an outlier
+ 
+:::
+ 
+::: {.column width="60%"}
+ 
+![](../results/05_pca_pc1_age.png){width=100%}
+ 
+:::
+ 
+:::
+ 
+## Results Continued (one gene part 1)
+ 
+### BDNF – Differential Gene Expression
+ 
+:::: {.columns}
+ 
+::: {.column width="40%"}
+ 
+#### Gene expression
+ 
+![](../figures/BDNF_boxplot.svg){width=100%}
+ 
+:::
+ 
+::: {.column width="40%" style="font-size: 0.75em;"}
+ 
+#### Model comparison
+ 
+| Model | $R^2$ | Adj. $R^2$ | AIC | BIC |
+|:------|------:|-----------:|----:|----:|
+| Region only | 0.050 | 0.035 | 169.81 | 176.42 |
+| Age only | 0.487 | 0.453 | 134.57 | 147.80 |
+| Region + Age | **0.529** | **0.490** | **130.80** | **146.23** |
+ 
+- Age explains most of the variation.
+- Brain region provides additional explanatory power.
+ 
+:::
+ 
+::::
+ 
+## Results Continued (one gene part 2)
+ 
+ 
+#### BDNF – Accounting for donor effects
+ 
+:::: {.columns}
+ 
+::: {.column width="50%"}
+ 
+![](../figures/paired_histrogram.svg){width=100%}
+ 
+:::
+ 
+::: {.column width="40%" style="font-size: 0.5em;"}
+ 
+### Paired donor analysis
+ 
+- 30 paired donors
+- Estimated difference: **0.363**
+- 95% CI: [0.119; 0.607]
+- p-value: **0.00489**
+ 
+ 
+:::
+ 
+::::
+ 
 ## Discussion
-
+ 
 - Interpretation of results
 - Biological implications
 - Limitations
-
+ 
 ## Conclusion
-
-- Main conclusion
-- Future perspectives
-
+ 
+- Significantly higher BDNF expression in HIP on average.
+- Considerable inter-individual variation.
+- Donor adjustment accounts for age and other donor-specific factors.
+- The approach can be extended to multiple genes.
+ 
 ## Questions?
-
+ 
 Thank you for your attention!
