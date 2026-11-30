@@ -16,7 +16,7 @@ Exam project of group 02, R for Bio Data Science (Fall 2026).
 hippocampus and prefrontal cortex across development?
 
 # Presentation
-(doc/presentation.html)
+[(doc/presentation.html)](https://raw.githack.com/rforbiodatascience26/Gr02ExPrj0.2/main/doc/presentation.html)
 
 # Data
 Data comes from BrainSpan (Allen Institute), RNA-seq Gencode v10 summarized
