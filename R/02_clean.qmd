@@ -7,6 +7,18 @@ editor: visual
 
 ## Tidying
 
+## Aim
+
+This script takes the data loaded in `01_load.qmd` and turns it into one tidy table. It reads four files:
+
+-   `01_dat_load.tsv`: one row per sample, with sample information first and then one column per gene.
+-   `01_sfari_load.tsv`: the SFARI list of genes linked to autism.
+-   `01_hippocampus_load.tsv` and `01_dlpfc_load.tsv`: expression matrices for the hippocampus and the dorsolateral prefrontal cortex (DLPFC).
+
+The output is a file `data/02_dat_clean.tsv`, with one row per gene and sample, and the SFARI score of each gene added.
+
+## Loading libraries and data
+
 ```{r}
 library("tidyverse")
 library("here")
@@ -16,50 +28,68 @@ sfari_load <- read_tsv(file = here("data/01_sfari_load.tsv"),
                        show_col_types = FALSE)
 hippocampus_expression_matrix <- read_tsv(here("data/01_hippocampus_load.tsv"),
                                           show_col_types = FALSE)
-DLPFC_expression_matrix <- read_tsv(here("data/01_dlpfc_load.tsv"),
+dlpfc_expression_matrix <- read_tsv(here("data/01_dlpfc_load.tsv"),
                                     show_col_types = FALSE)
 ```
 
+## Convert sample ages in the region matrices
+
+In the hippocampus and DLPFC matrices, each sample's age is stored in its column name on a log scale, as log10(years from birth + 0.7). We extract that number with a regular expression and convert it to post-conception weeks (pcw), where birth is at 40 pcw. Samples from before birth keep their age in pcw, and samples from after birth are given in years (yrs).
+
 ```{r}
-# Calling the first row of the two expression matrices, as tibbles, 
-# which are both transformed to extract their linearized values as pure vectors, 
-# which are converted to pcw, unless they're already born whereupon their unit 
-# is converted to years (yrs).
+# The column names of the two expression matrices hold each sample's age on
+# a log scale. We extract the log age and convert it to post-conception
+# weeks (pcw). Postnatal samples (40 pcw or more) are given in years (yrs).
 
-ltnc <- "(?<=plus0\\.7_)-?\\d+\\.\\d+"
-hpc_colnames <- tibble(sample=names(hippocampus_expression_matrix))|> 
-  mutate(age_log = as.numeric(str_extract(sample, ltnc))) |> 
-  filter(!is.na(age_log)) |> mutate(age = round(((10^age_log-0.7)*52+40),1)) |> 
-  mutate(age = if_else(age >= 40, str_c(round((age-40)/52,1),"yrs"),
-                       str_c(age,"pcw"))) 
+log_age_pattern <- "(?<=plus0\\.7_)-?\\d+\\.\\d+"
 
-dlpfc_colnames <- tibble(sample=names(DLPFC_expression_matrix))|> 
-  mutate(age_log = as.numeric(str_extract(sample, ltnc))) |> 
-  filter(!is.na(age_log)) |> mutate(age = round(((10^age_log-0.7)*52+40),1)) |> 
-  mutate(age = if_else(age >= 40, str_c(round((age-40)/52,1),"yrs"),
-                       str_c(age,"pcw"))) 
+hpc_colnames <- tibble(sample = names(hippocampus_expression_matrix)) |>
+  mutate(age_log = as.numeric(str_extract(string = sample,
+                                          pattern = log_age_pattern))) |>
+  filter(!is.na(age_log)) |>
+  mutate(age = round((10^age_log - 0.7) * 52 + 40,
+                     digits = 1)) |>
+  mutate(age = if_else(age >= 40,
+                       str_c(round((age - 40) / 52, digits = 1), "yrs"),
+                       str_c(age, "pcw")))
 
-# Converting the legible value tables to lists.
+dlpfc_colnames <- tibble(sample = names(dlpfc_expression_matrix)) |>
+  mutate(age_log = as.numeric(str_extract(string = sample,
+                                          pattern = log_age_pattern))) |>
+  filter(!is.na(age_log)) |>
+  mutate(age = round((10^age_log - 0.7) * 52 + 40,
+                     digits = 1)) |>
+  mutate(age = if_else(age >= 40,
+                       str_c(round((age - 40) / 52, digits = 1), "yrs"),
+                       str_c(age, "pcw")))
+```
 
-hpc_list <- as.list(hpc_colnames) 
+We then replace the log-scale column names with these readable ages. The first column holds the gene, so it is named `gene`. Several samples can have the same age, so `make.unique()` adds a number to repeated names.
+
+```{r}
+# Convert the age tables to lists.
+hpc_list <- as.list(hpc_colnames)
 dlpfc_list <- as.list(dlpfc_colnames)
 
-# Replacing the linearized, logarithmic column values with standardized
-# cwd/yr values.
+# Replace the log-scale column names with the ages in pcw or yrs.
 hpc_exp_matrix_revised_colnames <- hippocampus_expression_matrix
-colnames(hpc_exp_matrix_revised_colnames) <- 
-  c("gene", make.unique(as.character(hpc_list$age)))
+colnames(hpc_exp_matrix_revised_colnames) <- c(
+  "gene",
+  make.unique(as.character(hpc_list$age)))
 
-dlpfc_exp_matrix_revised_colnames <- DLPFC_expression_matrix
-colnames(dlpfc_exp_matrix_revised_colnames) <- 
-  c("gene", make.unique(as.character(dlpfc_list$age)))
-
-dlpfc_exp_matrix_revised_colnames
+dlpfc_exp_matrix_revised_colnames <- dlpfc_expression_matrix
+colnames(dlpfc_exp_matrix_revised_colnames) <- c(
+  "gene",
+  make.unique(as.character(dlpfc_list$age)))
 
 ```
 
+## Pivot to one row per gene and sample
+
+`01_dat_load.tsv` has one column per gene, named `<ensembl_gene_id>_<gene_symbol>`. We pivot all gene columns into two columns, `gene` and `rpkm`, so that each row holds one gene in one sample. We then split `gene` back into the Ensembl ID and the gene symbol. Genes without a symbol only have an Ensembl ID, so `too_few = "align_start"` leaves their symbol missing. If a symbol contains an underscore itself, `too_many = "merge"` keeps the rest of the name together.
+
 ```{r}
-tidy_matrix1 <- dat_load |>
+dat_clean <- dat_load |>
   pivot_longer(cols = starts_with("ENSG"),
                names_to = "gene",
                values_to = "rpkm") |>
@@ -72,6 +102,10 @@ tidy_matrix1 <- dat_load |>
          structure_name, rpkm)
 ```
 
+## Add SFARI gene scores
+
+The SFARI column names use hyphens, which are awkward in R, so we replace them with underscores. We keep the Ensembl ID, the gene score and whether the gene is syndromic. Genes without an Ensembl ID cannot be matched and are removed, and each gene is kept only once.
+
 ```{r}
 sfari <- sfari_load |>
   rename_with(\(x) str_replace_all(x, "-", "_")) |>
@@ -80,20 +114,37 @@ sfari <- sfari_load |>
   filter(!is.na(ensembl_id)) |>
   distinct(ensembl_id, .keep_all = TRUE)
 
-tidy_matrix1 <- tidy_matrix1 |>
+```
+
+We join the SFARI information onto the expression data by Ensembl ID. Each SFARI gene matches many rows (one per sample), so the relationship is many-to-one. Genes that are not in SFARI get missing values.
+
+```{r}
+dat_clean <- dat_clean |>
   left_join(sfari,
             by = join_by(ensembl_gene_id == ensembl_id),
             relationship = "many-to-one")
+```
 
+As a check, we list the SFARI genes that could not be found in the Brainspan data.
+
+```{r}
 sfari |>
-  anti_join(tidy_matrix1 |> distinct(ensembl_gene_id),
+  anti_join(dat_clean |> distinct(ensembl_gene_id),
             by = join_by(ensembl_id == ensembl_gene_id))
+```
 
-sfari_matrix <- tidy_matrix1 |>
+We also make a table with only the SFARI genes: those that have a gene score or are marked as syndromic.
+
+```{r}
+sfari_matrix <- dat_clean |>
   filter(gene_score >= 1 | syndromic == 1) |> 
   select(ensembl_gene_id,gene_symbol,donor_id,gender,age, 
          structure_name,rpkm,gene_score,syndromic)
+```
 
-tidy_matrix1 |>
+\## Write data
+
+```{r}
+dat_clean |>
   write_tsv(file = here("data", "02_dat_clean.tsv"))
 ```

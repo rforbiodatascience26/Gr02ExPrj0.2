@@ -30,7 +30,7 @@ library("here")
 library("broom")
 ```
 
-### Load augmented data
+### Load Augmented Data
 
 ```{r}
 expr_aug <- read_tsv(
@@ -202,8 +202,7 @@ ggplot(
   theme_minimal()
 ```
 
-### Statistical model 1: Is there a difference between the (log-transformed) 
-Expression of the two Regions? (region only)
+### Model 1: Region Only
 
 ```{r}
 model_1 <- lm(
@@ -214,7 +213,7 @@ model_1 <- lm(
 summary(model_1)
 ```
 
-### Statistical model 2: Significance of Developmental Age (region + age)
+### Statistical model 2: Significance of Developmental Age 
 
 ```{r}
 model_2 <- lm(
@@ -227,7 +226,7 @@ summary(model_2)
 tidy(model_2, conf.int = TRUE)
 ```
 
-### Age Model (age only)
+### Age Model 
 
 ```{r}
 model_age <- lm(
@@ -238,7 +237,7 @@ model_age <- lm(
 summary(model_age)
 ```
 
-### Comparing Models
+### Model Comparison
 
 ```{r}
 bind_rows(
