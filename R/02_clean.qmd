@@ -34,7 +34,9 @@ dlpfc_expression_matrix <- read_tsv(here("data/01_dlpfc_load.tsv"),
 
 ## Convert sample ages in the region matrices
 
-In the hippocampus and DLPFC matrices, each sample's age is stored in its column name on a log scale, as log10(years from birth + 0.7). We extract that number with a regular expression and convert it to post-conception weeks (pcw), where birth is at 40 pcw. Samples from before birth keep their age in pcw, and samples from after birth are given in years (yrs).
+In the hippocampus and DLPFC matrices, each sample's age is stored in its column name on a log scale, as log10(years from birth + 0.7). 
+We extract that number with a regular expression and convert it to post-conception weeks (pcw), where birth is at 40 pcw. Samples from 
+before birth keep their age in pcw, and samples from after birth are given in years (yrs).
 
 ```{r}
 # The column names of the two expression matrices hold each sample's age on
@@ -64,7 +66,8 @@ dlpfc_colnames <- tibble(sample = names(dlpfc_expression_matrix)) |>
                        str_c(age, "pcw")))
 ```
 
-We then replace the log-scale column names with these readable ages. The first column holds the gene, so it is named `gene`. Several samples can have the same age, so `make.unique()` adds a number to repeated names.
+We then replace the log-scale column names with these readable ages. The first column holds the gene, so it is named `gene`. 
+Several samples can have the same age, so `make.unique()` adds a number to repeated names.
 
 ```{r}
 # Convert the age tables to lists.
@@ -86,7 +89,11 @@ colnames(dlpfc_exp_matrix_revised_colnames) <- c(
 
 ## Pivot to one row per gene and sample
 
-`01_dat_load.tsv` has one column per gene, named `<ensembl_gene_id>_<gene_symbol>`. We pivot all gene columns into two columns, `gene` and `rpkm`, so that each row holds one gene in one sample. We then split `gene` back into the Ensembl ID and the gene symbol. Genes without a symbol only have an Ensembl ID, so `too_few = "align_start"` leaves their symbol missing. If a symbol contains an underscore itself, `too_many = "merge"` keeps the rest of the name together.
+`01_dat_load.tsv` has one column per gene, named `<ensembl_gene_id>_<gene_symbol>`. We pivot all gene columns into 
+two columns, `gene` and `rpkm`, so that each row holds one gene in one sample. We then split `gene` back into the 
+Ensembl ID and the gene symbol. Genes without a symbol only have an Ensembl ID, so `too_few = "align_start"` leaves 
+their symbol missing. If a symbol contains an underscore itself, `too_many = "merge"` keeps the rest of the name 
+together.
 
 ```{r}
 dat_clean <- dat_load |>
@@ -104,7 +111,9 @@ dat_clean <- dat_load |>
 
 ## Add SFARI gene scores
 
-The SFARI column names use hyphens, which are awkward in R, so we replace them with underscores. We keep the Ensembl ID, the gene score and whether the gene is syndromic. Genes without an Ensembl ID cannot be matched and are removed, and each gene is kept only once.
+The SFARI column names use hyphens, which are awkward in R, so we replace them with underscores. We keep the 
+Ensembl ID, the gene score and whether the gene is syndromic. Genes without an Ensembl ID cannot be matched 
+and are removed, and each gene is kept only once.
 
 ```{r}
 sfari <- sfari_load |>
@@ -116,7 +125,8 @@ sfari <- sfari_load |>
 
 ```
 
-We join the SFARI information onto the expression data by Ensembl ID. Each SFARI gene matches many rows (one per sample), so the relationship is many-to-one. Genes that are not in SFARI get missing values.
+We join the SFARI information onto the expression data by Ensembl ID. Each SFARI gene matches many rows (one 
+per sample), so the relationship is many-to-one. Genes that are not in SFARI get missing values.
 
 ```{r}
 dat_clean <- dat_clean |>
