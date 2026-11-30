@@ -42,7 +42,7 @@ Our main hypothesis is that...
 
 ## Data augmentation
 
-::: {.columns}
+:::: {.columns}
 
 ::: {.column width="50%"}
 
@@ -53,7 +53,7 @@ $$
 $$
 
 - Compresses the range of expression values
-- Adding 1 keeps zero values defined
+- Adding 1 keeps the transformation defined when RPKM is zero
 
 :::
 
@@ -68,13 +68,20 @@ $$
 
 :::
 
-:::
+::::
 
-## Sample distribution by region and age
+## Sample distribution and matched donors
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+### Tissue samples by age and region
 
 ```{r}
-#| fig-width: 10
-#| fig-height: 4
+#| fig-width: 7
+#| fig-height: 3.6
+#| out-width: "100%"
 
 sample_counts <- tribble(
   ~age_group,    ~Hippocampus, ~DLPFC,
@@ -85,7 +92,6 @@ sample_counts <- tribble(
   "Adult",        6,            5
 )
 
-# Keep the age groups in developmental order.
 plot_data <- sample_counts |>
   mutate(age_group = factor(age_group, levels = age_group)) |>
   pivot_longer(
@@ -94,34 +100,37 @@ plot_data <- sample_counts |>
     values_to = "n_samples"
   )
 
-ggplot(plot_data, aes(x = age_group, y = n_samples, fill = brain_region)) +
+ggplot(plot_data, aes(age_group, n_samples, fill = brain_region)) +
   geom_col(position = "dodge") +
-  labs(
-    x = "Developmental age group",
-    y = "Number of tissue samples",
-    fill = "Brain region"
-  ) +
-  theme_minimal(base_size = 17)
+  labs(x = NULL, y = "Tissue samples", fill = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top")
 ```
 
-32 of 67 tissue samples are prenatal.\
+**32 of 67** samples are prenatal.  
 Each donor–region combination is counted once.
 
-## Matched donors across regions
+:::
 
-30 of 37 donors contributed samples from both brain regions.
+::: {.column width="40%"}
 
+### Matched donors
 
-| Developmental stage | Matched donor pairs |
-|:--------------------|--------------------:|
-| Prenatal            | 15 |
-| Infant              |  2 |
-| Child               |  5 |
-| Adolescent          |  3 |
-| Adult               |  5 |
+**30 of 37** donors contributed samples from both regions.
 
+| Age group | Matched pairs |
+|:----------|--------------:|
+| Prenatal | 15 |
+| Infant | 2 |
+| Child | 5 |
+| Adolescent | 3 |
+| Adult | 5 |
 
-Each pair compares both regions within th same donor.
+Each pair compares the two regions within one donor.
+
+:::
+
+::::
 
 ## PCA: age matters more than region
 
