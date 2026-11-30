@@ -28,3 +28,11 @@ Data is not stored on GitHub. `R/01_load.qmd` downloads the raw files into
 
 # How to run
 Render `R/00_all.qmd`. It runs every step from raw data to results.
+
+# Declaration of AI Use"
+During development we used AI models from OpenAI (ChatGPT), Anthropic
+(Claude) and Google (Gemini). We used them mainly for feedback and bug
+fixing: explaining error messages, suggesting fixes, and checking that the
+code follows the course style guide. That along with writing the declaration of AI use. 
+Every suggestion was reviewed, tested and adapted by the group, and the group is responsible 
+for the final code, analysis and conclusions.
