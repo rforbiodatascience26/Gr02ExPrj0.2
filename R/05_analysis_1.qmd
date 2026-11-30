@@ -6,8 +6,9 @@ format:
 ---
 
 ## Aim
-
-Use principal component analysis (PCA) to see whether samples group by brain region (hippocampus vs. dorsolateral prefrontal cortex, DLPFC) or by developmental age.
+Use principal component analysis (PCA) to see whether samples group by brain 
+region (hippocampus vs. dorsolateral prefrontal cortex, DLPFC) or by 
+developmental age.
 
 ## Load libraries
 
@@ -19,8 +20,9 @@ library("here")
 ```
 
 ## Load data
-
-The input is the augmented data from `03_augment.qmd`. Only the columns needed for the PCA are read, with their types set explicitly (the age columns are empty in the first rows, so automatic type guessing is not safe).
+The input is the augmented data from `03_augment.qmd`. Only the columns needed 
+for the PCA are read, with their types set explicitly (the age columns are empty 
+in the first rows, so automatic type guessing is not safe).
 
 ```{r}
 dat_aug <- read_tsv(file = here("data/03_dat_aug.tsv"),
@@ -35,7 +37,9 @@ dat_aug <- read_tsv(file = here("data/03_dat_aug.tsv"),
 
 ## Select samples
 
-Keep the hippocampus and DLPFC samples. Prenatal ages (in post-conception weeks) and postnatal ages (in years) are put on one scale, in years from birth, so they can be plotted together.
+Keep the hippocampus and DLPFC samples. Prenatal ages (in post-conception weeks) 
+and postnatal ages (in years) are put on one scale, in years from birth, so 
+they can be plotted together.
 
 ```{r}
 dat_pca <- dat_aug |>
@@ -58,7 +62,8 @@ dat_pca <- dat_aug |>
 
 ## Select genes
 
-Keep expressed genes (mean log2 expression of at least 1) and use the 1000 most variable genes.
+Keep expressed genes (mean log2 expression of at least 1) and use the 1000 most 
+variable genes.
 
 ```{r}
 top_genes <- dat_pca |>
@@ -205,8 +210,13 @@ ggsave(filename = here("results/05_pca_pc1_age.png"),
 
 ## Key findings
 
-- PC1 explains `r scales::percent(pc1_pct, accuracy = 0.1)` of the variation and follows age: prenatal samples are separated from postnatal samples.
-- Most of the change along PC1 happens before and around birth and levels off during childhood.
-- Hippocampus and DLPFC follow almost the same trajectory on PC1, so developmental age has a much larger effect than brain region.
-- Region differences are clearest among prenatal samples on PC2 (`r scales::percent(pc2_pct, accuracy = 0.1)`).
-- One prenatal DLPFC sample groups with the postnatal samples and could be an outlier.
+- PC1 explains `r scales::percent(pc1_pct, accuracy = 0.1)` of the variation and 
+follows age: prenatal samples are separated from postnatal samples.
+- Most of the change along PC1 happens before and around birth and levels off 
+during childhood.
+- Hippocampus and DLPFC follow almost the same trajectory on PC1, so 
+developmental age has a much larger effect than brain region.
+- Region differences are clearest among prenatal samples on PC2 
+(`r scales::percent(pc2_pct, accuracy = 0.1)`).
+- One prenatal DLPFC sample groups with the postnatal samples and could be an 
+outlier.

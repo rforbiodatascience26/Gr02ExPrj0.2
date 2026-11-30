@@ -70,9 +70,10 @@ raw_files |>
 
 sfari_file <- str_c(raw_dir, "/sfari_genes.csv")
 if (!file.exists(sfari_file)) {
-  curl_download(url = "https://gene.sfari.org//wp-content/themes/sfari-gene/utilities/download-csv.php?api-endpoint=genes",
+  curl_download(url = "https://gene.sfari.org//wp-content/themes/sfari-gene/
+                utilities/download-csv.php?api-endpoint=genes",
                 destfile = sfari_file)} 
-sfari_load <- read_csv(file = sfari_file) # Added SFARI installer. -Will
+sfari_load <- read_csv(file = sfari_file) 
 ```
 ## Read data
 

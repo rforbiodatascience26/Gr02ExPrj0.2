@@ -6,17 +6,20 @@ format:
 ---
 
 ## Aim
+This document describes the distribution of BrainSpan RNA-seq samples across 
+developmental age groups in the hippocampus and dorsolateral prefrontal cortex 
+(DLPFC).
 
-This document describes the distribution of BrainSpan RNA-seq samples across developmental age groups in the hippocampus and dorsolateral prefrontal cortex (DLPFC).
 
 ## Load libraries and read augmented data
-
-We read the augmented data saved by `03_augment.qmd`. The table contains one row per gene and sample, along with the developmental age group assigned to each sample.
+We read the augmented data saved by `03_augment.qmd`. The table contains one 
+row per gene and sample, along with the developmental age group assigned to 
+each sample.
 
 ```{r}
 #| message: false
-library(tidyverse)
-library(here)
+library("tidyverse")
+library("here")
 
 expr_aug <- read_tsv(
   file = here("data", "03_dat_aug.tsv"),
@@ -24,9 +27,12 @@ expr_aug <- read_tsv(
 )
 ```
 
-## Create a sample metadata table
 
-We retain samples from the hippocampus and DLPFC. In these data, each combination of donor ID and brain region identifies one sample. Since the same sample appears on multiple gene rows, we keep each combination of donor ID, brain region, and age group once. The resulting table contains 67 samples.
+## Create a sample metadata table
+We retain samples from the hippocampus and DLPFC. In these data, each 
+combination of donor ID and brain region identifies one sample. Since the same 
+sample appears on multiple gene rows, we keep each combination of donor ID, 
+brain region, and age group once. The resulting table contains 67 samples.
 
 ```{r}
 sample_metadata <- expr_aug |>
@@ -42,8 +48,9 @@ nrow(sample_metadata)
 ```
 
 ## Count samples by brain region and age group
-
-We count samples in each combination of brain region and developmental age group. This shows how well each developmental stage is represented in the two regions.
+We count samples in each combination of brain region and developmental age 
+group. This shows how well each developmental stage is represented in the two 
+regions.
 
 ```{r}
 sample_counts <- sample_metadata |>
@@ -54,10 +61,11 @@ sample_counts
 
 ## Visualise sample counts across developmental stages
 
-We plot the number of samples in each developmental age group for the hippocampus and dorsolateral prefrontal cortex (DLPFC).
+We plot the number of samples in each developmental age group for the 
+hippocampus and dorsolateral prefrontal cortex (DLPFC).
 
 ```{r}
-#| fig-cap: "Number of BrainSpan samples by developmental age group and brain region."
+#| fig-cap: "BrainSpan samples by developmental age group and brain region."
 
 sample_counts |>
   mutate(
@@ -83,7 +91,9 @@ sample_counts |>
 
 ## Check donor overlap between brain regions
 
-We count the number of donors with samples from both brain regions. These donors can be included in a paired comparison of the hippocampus and DLPFC.
+We count the number of donors with samples from both brain regions. 
+These donors can be included in a paired comparison of the hippocampus and 
+DLPFC.
 
 ```{r}
 donor_coverage <- sample_metadata |>
@@ -99,7 +109,8 @@ donor_coverage |>
 
 ## Count paired donors by developmental age group
 
-We count donors with samples from both brain regions within each developmental age group.
+We count donors with samples from both brain regions within each developmental 
+age group.
 
 ```{r}
 paired_donors <- donor_coverage |>
@@ -115,10 +126,11 @@ paired_counts
 
 ## Visualise donor pairs across developmental stages
 
-We plot the number of donors with samples from both the hippocampus and DLPFC in each developmental age group. Each donor contributes one matched pair.
+We plot the number of donors with samples from both the hippocampus and DLPFC in 
+each developmental age group. Each donor contributes one matched pair.
 
 ```{r}
-#| fig-cap: "Number of matched hippocampus–DLPFC sample pairs by developmental age group."
+#| fig-cap: "Matched hippocampus–DLPFC sample pairs by developmental age group."
 
 paired_counts |>
   mutate(
@@ -138,4 +150,7 @@ paired_counts |>
 
 ## Summary
 
-The dataset includes `r nrow(sample_metadata)` tissue samples from `r nrow(donor_coverage)` donors across the Hippocampus and DLPFC. Of these donors, `r nrow(paired_donors)` contributed a sample from both regions and can be included in a paired comparison.
+The dataset includes `r nrow(sample_metadata)` tissue samples from 
+`r nrow(donor_coverage)` donors across the Hippocampus and DLPFC. Of these 
+donors, `r nrow(paired_donors)` contributed a sample from both regions and can 
+be included in a paired comparison.

@@ -25,9 +25,9 @@ number of genes investigated.
 ### Loading Libraries
 
 ```{r}
-library(tidyverse)
-library(here)
-library(broom)
+library("tidyverse")
+library("here")
+library("broom")
 ```
 
 ### Load augmented data
@@ -202,7 +202,8 @@ ggplot(
   theme_minimal()
 ```
 
-### Statistical model 1: Is there a difference between the (log-transformed) expression of the two regions? (region only)
+### Statistical model 1: Is there a difference between the (log-transformed) 
+Expression of the two Regions? (region only)
 
 ```{r}
 model_1 <- lm(
@@ -213,7 +214,7 @@ model_1 <- lm(
 summary(model_1)
 ```
 
-### Statistical model 2: Has developmental age something to do with it? (region + age)
+### Statistical model 2: Significance of Developmental Age (region + age)
 
 ```{r}
 model_2 <- lm(
@@ -226,7 +227,7 @@ summary(model_2)
 tidy(model_2, conf.int = TRUE)
 ```
 
-### Age model (age only)
+### Age Model (age only)
 
 ```{r}
 model_age <- lm(
@@ -237,7 +238,7 @@ model_age <- lm(
 summary(model_age)
 ```
 
-### Comparing models
+### Comparing Models
 
 ```{r}
 bind_rows(
