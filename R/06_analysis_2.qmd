@@ -21,9 +21,6 @@ regression models.
 Developmental age and the presence of multiple tissue samples from the
 same donor will be considered in the statistical analysis.
 
-Multiple testing correction will be applied to account for the large
-number of genes investigated.
-
 ### Loading Libraries
 
 ```{r}
@@ -149,7 +146,7 @@ ggplot(
   theme_minimal()
 ```
 
-# One gene, One mode
+# One gene, One model
 
 Now we turn to the regression model.
 
