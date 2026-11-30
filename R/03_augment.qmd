@@ -9,7 +9,8 @@ editor: visual
 
 ## Aim
 
-This script reads the cleaned BrainSpan data from `02_clean.qmd` and adds two variables for the analysis: log-transformed expression and developmental age group. It also extracts numeric ages from the original age labels. The output is `data/03_dat_aug.tsv`, with one row per gene and sample.
+This script reads the cleaned BrainSpan data from `02_clean.qmd` and adds two variables for the analysis: log-transformed expression and developmental age group. 
+It also extracts numeric ages from the original age labels. The output is `data/03_dat_aug.tsv`, with one row per gene and sample.
 
 ## Loading libraries
 
